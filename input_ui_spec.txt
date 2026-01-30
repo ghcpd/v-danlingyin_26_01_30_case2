@@ -1,0 +1,16 @@
+Application Name: Event Volunteer Coordination
+
+Entities:
+- Event (id, name, date, location, description)
+- Volunteer (id, name, contactInfo, availabilityStatus)
+- Task (id, eventId, title, requiredCount)
+- Assignment (volunteerId, taskId, status)
+
+UI Expectations:
+- Clear relationship between events, tasks, and volunteers
+- Easy-to-understand task coverage status
+- Distinct views for overview vs detailed assignment
+
+Constraints:
+- Desktop web application
+- Focus on usability and logical structure
