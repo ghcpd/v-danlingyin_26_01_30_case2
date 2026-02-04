@@ -1,0 +1,38 @@
+prompt
+
+You are a senior front-end engineer.
+Your task is to design and implement a complete Event Volunteer Coordination web application from scratch.
+
+Application Description:
+The application helps event organizers manage volunteers, assign them to tasks, and track participation status.
+
+Core Functional Requirements:
+1. The application must support:
+   - Creating events with date, location, and description
+   - Adding volunteers with basic profile information
+   - Creating tasks for an event (e.g. registration, logistics, guidance)
+2. Volunteers can be:
+   - Assigned to one or more tasks
+   - Marked as confirmed or pending
+3. Organizers must be able to:
+   - View volunteers grouped by task
+   - See task coverage status (understaffed / fully staffed)
+
+Required Screens:
+- Event list and event detail page
+- Volunteer management page
+- Task assignment view
+
+Non-functional Requirements:
+- No backend or authentication required
+- Use mock or in-memory data
+- UI should reflect a real-world coordination workflow
+
+Technology:
+- Any frontend framework or vanilla JS is allowed.
+
+Deliverables:
+- Complete app layout and navigation
+- Page-level and component-level UI
+- Data models for events, volunteers, and tasks
+- Explanation of how assignments and statuses are represented in UI
