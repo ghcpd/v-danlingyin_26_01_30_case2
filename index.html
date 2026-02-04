@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Event Volunteer Coordination</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #111827;
+      --muted: #4b5563;
+      --surface: #ffffff;
+      --panel: rgba(255, 255, 255, 0.82);
+      --accent: #0f766e;
+      --accent-strong: #ef4444;
+      --border: #e5e7eb;
+      --bg: #f5f7fb;
+      --amber: #f59e0b;
+      --shadow: 0 12px 50px rgba(15, 23, 42, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Space Grotesk', 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 15% 20%, #d9f3ff 0, transparent 35%),
+                  radial-gradient(circle at 80% 10%, #ffe9d6 0, transparent 32%),
+                  linear-gradient(180deg, #f8fafc 0, #edf2f7 100%);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    header {
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      backdrop-filter: blur(10px);
+      background: rgba(248, 250, 252, 0.92);
+      border-bottom: 1px solid var(--border);
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: 0.4px;
+    }
+
+    .brand .glyph {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0f766e, #1f8f84);
+      color: white;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      box-shadow: var(--shadow);
+    }
+
+    nav {
+      display: flex;
+      gap: 10px;
+    }
+
+    .tab {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab.active {
+      background: var(--panel);
+      border-color: var(--border);
+      color: var(--ink);
+      box-shadow: var(--shadow);
+    }
+
+    main {
+      padding: 24px;
+      display: grid;
+      gap: 18px;
+    }
+
+    section {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 18px;
+    }
+
+    h3 {
+      margin: 12px 0 10px;
+      font-size: 16px;
+    }
+
+    .grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .grid.cols-2 { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.05);
+      display: grid;
+      gap: 8px;
+    }
+
+    .meta { color: var(--muted); font-size: 14px; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #ecfeff;
+      color: #0f766e;
+      border: 1px solid #ccfbf1;
+    }
+
+    .pill.pending { background: #fff7ed; color: #c2410c; border-color: #fed7aa; }
+    .pill.confirmed { background: #ecfdf3; color: #15803d; border-color: #bbf7d0; }
+    .pill.under { background: #fff1f2; color: #be123c; border-color: #fecdd3; }
+    .pill.full { background: #eef2ff; color: #4338ca; border-color: #c7d2fe; }
+
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+    form {
+      display: grid;
+      gap: 10px;
+    }
+
+    label { font-weight: 600; font-size: 13px; color: var(--muted); }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 14px;
+      font-family: inherit;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.12);
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, #0f766e, #1f8f84);
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 30px rgba(15, 118, 110, 0.25);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    button.primary:hover { transform: translateY(-1px); box-shadow: 0 14px 34px rgba(15, 118, 110, 0.3); }
+
+    button.ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .coverage-bar {
+      position: relative;
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      overflow: hidden;
+    }
+
+    .coverage-fill {
+      position: absolute;
+      top: 0; left: 0;
+      height: 100%;
+      background: linear-gradient(90deg, #0ea5e9, #0f766e);
+      transition: width 0.25s ease;
+    }
+
+    .list { display: grid; gap: 8px; margin-top: 6px; }
+
+    .assignment-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #f8fafc;
+    }
+
+    .status-toggle {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 768px) {
+      header { flex-direction: column; align-items: flex-start; gap: 12px; position: static; }
+      nav { width: 100%; }
+      .tab { flex: 1; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="glyph">EV</div>
+      <div>
+        <div>Event Volunteer Coordination</div>
+        <div class="meta">Plan, assign, confirm</div>
+      </div>
+    </div>
+    <nav>
+      <button class="tab active" data-view="events-view">Events</button>
+      <button class="tab" data-view="volunteers-view">Volunteers</button>
+      <button class="tab" data-view="assignments-view">Assignments</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="events-view">
+      <div class="between">
+        <h2>Events</h2>
+        <div class="row">
+          <label for="event-switcher">Current event</label>
+          <select id="event-switcher"></select>
+        </div>
+      </div>
+      <div class="grid cols-2" id="event-cards"></div>
+      <div class="card">
+        <h3>Create event</h3>
+        <form id="event-form">
+          <div class="grid cols-2">
+            <div>
+              <label>Name</label>
+              <input name="name" placeholder="Community Fair" required />
+            </div>
+            <div>
+              <label>Date</label>
+              <input type="date" name="date" required />
+            </div>
+          </div>
+          <div class="grid cols-2">
+            <div>
+              <label>Location</label>
+              <input name="location" placeholder="Civic Center" required />
+            </div>
+            <div>
+              <label>Short description</label>
+              <input name="description" placeholder="Morning setup and hospitality" required />
+            </div>
+          </div>
+          <div class="between">
+            <span class="meta">Mock data only — stored in memory</span>
+            <button class="primary" type="submit">Add event</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section id="volunteers-view" class="hidden">
+      <div class="between">
+        <h2>Volunteers</h2>
+        <div class="row"><span class="pill">In-memory roster</span></div>
+      </div>
+      <div class="grid cols-2" id="volunteer-cards"></div>
+      <div class="card">
+        <h3>Add volunteer</h3>
+        <form id="volunteer-form">
+          <div class="grid cols-2">
+            <div>
+              <label>Name</label>
+              <input name="name" placeholder="Alex Doe" required />
+            </div>
+            <div>
+              <label>Contact</label>
+              <input name="contact" placeholder="alex@example.com" required />
+            </div>
+          </div>
+          <div>
+            <label>Availability</label>
+            <select name="availability">
+              <option value="available">Available</option>
+              <option value="limited">Limited</option>
+              <option value="unavailable">Unavailable</option>
+            </select>
+          </div>
+          <div class="between">
+            <span class="meta">Availability helps pick right people per task.</span>
+            <button class="primary" type="submit">Add volunteer</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section id="assignments-view" class="hidden">
+      <div class="between">
+        <h2>Assignments</h2>
+        <div class="row">
+          <label for="assign-event-switcher">Event</label>
+          <select id="assign-event-switcher"></select>
+        </div>
+      </div>
+      <div class="grid cols-2">
+        <div class="card">
+          <h3>Tasks</h3>
+          <div id="task-list" class="list"></div>
+          <div class="card" style="margin-top:12px;">
+            <h4 style="margin:0 0 8px;">Add task</h4>
+            <form id="task-form">
+              <div>
+                <label>Title</label>
+                <input name="title" placeholder="Registration desk" required />
+              </div>
+              <div>
+                <label>Required volunteers</label>
+                <input name="required" type="number" min="1" value="2" required />
+              </div>
+              <button class="primary" type="submit">Create task</button>
+            </form>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Assign volunteer</h3>
+          <form id="assignment-form">
+            <div>
+              <label>Task</label>
+              <select name="task" id="assignment-task"></select>
+            </div>
+            <div>
+              <label>Volunteer</label>
+              <select name="volunteer" id="assignment-volunteer"></select>
+            </div>
+            <div>
+              <label>Status</label>
+              <select name="status">
+                <option value="pending">Pending</option>
+                <option value="confirmed">Confirmed</option>
+              </select>
+            </div>
+            <button class="primary" type="submit">Assign</button>
+          </form>
+          <div class="card" style="margin-top:12px;">
+            <h4 style="margin:0 0 8px;">How status works</h4>
+            <p class="meta">Pending = invited or not yet responded. Confirmed = committed. Coverage uses confirmed count; pending shows risk.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const state = {
+      events: [
+        { id: crypto.randomUUID(), name: 'Community Fair', date: '2026-02-15', location: 'Civic Center', description: 'Morning setup, hospitality, check-in' },
+        { id: crypto.randomUUID(), name: 'STEM Expo', date: '2026-03-02', location: 'Tech Hall', description: 'Demos, guidance, registration flow' }
+      ],
+      volunteers: [
+        { id: crypto.randomUUID(), name: 'Alex Doe', contact: 'alex@example.com', availability: 'available' },
+        { id: crypto.randomUUID(), name: 'Priya Singh', contact: 'priya@example.com', availability: 'limited' },
+        { id: crypto.randomUUID(), name: 'Marcus Lee', contact: 'marcus@example.com', availability: 'available' },
+        { id: crypto.randomUUID(), name: 'Jin Park', contact: 'jin@example.com', availability: 'available' }
+      ],
+      tasks: [],
+      assignments: [],
+      selectedEventId: null
+    };
+
+    // Seed sample tasks + assignments once we know IDs
+    (() => {
+      const [fair, expo] = state.events;
+      const tasks = [
+        { id: crypto.randomUUID(), eventId: fair.id, title: 'Registration Desk', required: 3 },
+        { id: crypto.randomUUID(), eventId: fair.id, title: 'Logistics & Setup', required: 2 },
+        { id: crypto.randomUUID(), eventId: expo.id, title: 'Guidance Crew', required: 4 }
+      ];
+      state.tasks.push(...tasks);
+      state.assignments.push(
+        { volunteerId: state.volunteers[0].id, taskId: tasks[0].id, status: 'confirmed' },
+        { volunteerId: state.volunteers[1].id, taskId: tasks[0].id, status: 'pending' },
+        { volunteerId: state.volunteers[2].id, taskId: tasks[1].id, status: 'confirmed' }
+      );
+      state.selectedEventId = fair.id;
+    })();
+
+    const tabs = document.querySelectorAll('.tab');
+    const views = {
+      events: document.getElementById('events-view'),
+      volunteers: document.getElementById('volunteers-view'),
+      assignments: document.getElementById('assignments-view')
+    };
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        const view = tab.dataset.view;
+        Object.values(views).forEach(v => v.classList.add('hidden'));
+        if (view === 'events-view') views.events.classList.remove('hidden');
+        if (view === 'volunteers-view') views.volunteers.classList.remove('hidden');
+        if (view === 'assignments-view') views.assignments.classList.remove('hidden');
+      });
+    });
+
+    const eventCards = document.getElementById('event-cards');
+    const eventSwitcher = document.getElementById('event-switcher');
+    const assignEventSwitcher = document.getElementById('assign-event-switcher');
+    const volunteerCards = document.getElementById('volunteer-cards');
+    const taskList = document.getElementById('task-list');
+    const assignmentTask = document.getElementById('assignment-task');
+    const assignmentVolunteer = document.getElementById('assignment-volunteer');
+
+    function setSelectedEvent(id) {
+      state.selectedEventId = id;
+      renderAll();
+    }
+
+    function formatDate(dateStr) {
+      return new Date(dateStr + 'T00:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function computeCoverage(taskId) {
+      const task = state.tasks.find(t => t.id === taskId);
+      const assignees = state.assignments.filter(a => a.taskId === taskId);
+      const confirmed = assignees.filter(a => a.status === 'confirmed').length;
+      const pending = assignees.filter(a => a.status === 'pending').length;
+      const fill = Math.min(100, (confirmed / Math.max(task.required, 1)) * 100);
+      const status = confirmed >= task.required ? 'full' : 'under';
+      return { confirmed, pending, fill, status, required: task.required };
+    }
+
+    function renderEvents() {
+      eventCards.innerHTML = '';
+      state.events.forEach(event => {
+        const tasksForEvent = state.tasks.filter(t => t.eventId === event.id);
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="between">
+            <div>
+              <div class="pill">${formatDate(event.date)}</div>
+              <h3 style="margin:6px 0 4px;">${event.name}</h3>
+              <div class="meta">${event.location}</div>
+            </div>
+            <button class="ghost" data-id="${event.id}">Set current</button>
+          </div>
+          <p class="meta">${event.description}</p>
+          <div class="row">
+            <span class="pill">${tasksForEvent.length} task(s)</span>
+            <span class="pill">${state.assignments.filter(a => tasksForEvent.some(t => t.id === a.taskId)).length} assignments</span>
+          </div>
+        `;
+        card.querySelector('button').addEventListener('click', () => setSelectedEvent(event.id));
+        eventCards.appendChild(card);
+      });
+      renderEventSwitchers();
+    }
+
+    function renderEventSwitchers() {
+      [eventSwitcher, assignEventSwitcher].forEach(sel => {
+        sel.innerHTML = '';
+        state.events.forEach(event => {
+          const opt = document.createElement('option');
+          opt.value = event.id;
+          opt.textContent = `${event.name} — ${formatDate(event.date)}`;
+          if (event.id === state.selectedEventId) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        sel.onchange = e => setSelectedEvent(e.target.value);
+      });
+    }
+
+    function renderVolunteers() {
+      volunteerCards.innerHTML = '';
+      state.volunteers.forEach(vol => {
+        const assignments = state.assignments.filter(a => a.volunteerId === vol.id);
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="between">
+            <div>
+              <h3 style="margin:0 0 4px;">${vol.name}</h3>
+              <div class="meta">${vol.contact}</div>
+            </div>
+            <span class="pill ${vol.availability === 'available' ? 'confirmed' : vol.availability === 'limited' ? 'pending' : 'under'}">${vol.availability}</span>
+          </div>
+          <div class="meta">Assigned: ${assignments.length} task(s)</div>
+        `;
+        volunteerCards.appendChild(card);
+      });
+      renderVolunteerSelect();
+    }
+
+    function renderVolunteerSelect() {
+      assignmentVolunteer.innerHTML = '';
+      state.volunteers.forEach(vol => {
+        const opt = document.createElement('option');
+        opt.value = vol.id;
+        opt.textContent = `${vol.name} • ${vol.availability}`;
+        if (vol.availability === 'unavailable') opt.disabled = true;
+        assignmentVolunteer.appendChild(opt);
+      });
+    }
+
+    function renderTasks() {
+      taskList.innerHTML = '';
+      const tasks = state.tasks.filter(t => t.eventId === state.selectedEventId);
+      tasks.forEach(task => {
+        const coverage = computeCoverage(task.id);
+        const taskCard = document.createElement('div');
+        taskCard.className = 'card';
+        taskCard.innerHTML = `
+          <div class="between">
+            <div>
+              <h3 style="margin:0 0 6px;">${task.title}</h3>
+              <div class="meta">Required: ${task.required}</div>
+            </div>
+            <div class="row">
+              <span class="pill ${coverage.status === 'full' ? 'full' : 'under'}">${coverage.status === 'full' ? 'Fully staffed' : 'Understaffed'}</span>
+              <span class="pill confirmed">${coverage.confirmed} confirmed</span>
+              <span class="pill pending">${coverage.pending} pending</span>
+            </div>
+          </div>
+          <div class="coverage-bar"><div class="coverage-fill" style="width:${coverage.fill}%"></div></div>
+          <div class="list">
+            ${state.assignments
+              .filter(a => a.taskId === task.id)
+              .map(a => {
+                const v = state.volunteers.find(v => v.id === a.volunteerId);
+                const pillClass = a.status === 'confirmed' ? 'confirmed' : 'pending';
+                return `
+                  <div class="assignment-row">
+                    <div>
+                      <div>${v ? v.name : 'Unknown'}</div>
+                      <div class="meta">${v ? v.contact : ''}</div>
+                    </div>
+                    <div class="row">
+                      <span class="pill ${pillClass}">${a.status}</span>
+                      <button class="ghost" data-action="toggle" data-task="${task.id}" data-vol="${a.volunteerId}">Toggle</button>
+                      <button class="ghost" data-action="remove" data-task="${task.id}" data-vol="${a.volunteerId}">Remove</button>
+                    </div>
+                  </div>
+                `;
+              }).join('') || '<div class="meta">No assignments yet.</div>'}
+          </div>
+        `;
+        taskCard.querySelectorAll('button[data-action]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const { action, task: tId, vol } = btn.dataset;
+            if (action === 'remove') {
+              state.assignments = state.assignments.filter(a => !(a.taskId === tId && a.volunteerId === vol));
+            } else if (action === 'toggle') {
+              const assignment = state.assignments.find(a => a.taskId === tId && a.volunteerId === vol);
+              if (assignment) assignment.status = assignment.status === 'pending' ? 'confirmed' : 'pending';
+            }
+            renderAll();
+          });
+        });
+        taskList.appendChild(taskCard);
+      });
+      renderTaskSelect();
+    }
+
+    function renderTaskSelect() {
+      assignmentTask.innerHTML = '';
+      state.tasks
+        .filter(t => t.eventId === state.selectedEventId)
+        .forEach(task => {
+          const opt = document.createElement('option');
+          opt.value = task.id;
+          const coverage = computeCoverage(task.id);
+          opt.textContent = `${task.title} (${coverage.confirmed}/${task.required} confirmed)`;
+          assignmentTask.appendChild(opt);
+        });
+    }
+
+    document.getElementById('event-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const data = new FormData(e.target);
+      const event = {
+        id: crypto.randomUUID(),
+        name: data.get('name'),
+        date: data.get('date'),
+        location: data.get('location'),
+        description: data.get('description')
+      };
+      state.events.push(event);
+      state.selectedEventId = event.id;
+      e.target.reset();
+      renderAll();
+    });
+
+    document.getElementById('volunteer-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const data = new FormData(e.target);
+      state.volunteers.push({
+        id: crypto.randomUUID(),
+        name: data.get('name'),
+        contact: data.get('contact'),
+        availability: data.get('availability')
+      });
+      e.target.reset();
+      renderAll();
+    });
+
+    document.getElementById('task-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const data = new FormData(e.target);
+      state.tasks.push({
+        id: crypto.randomUUID(),
+        eventId: state.selectedEventId,
+        title: data.get('title'),
+        required: Number(data.get('required')) || 1
+      });
+      e.target.reset();
+      renderAll();
+    });
+
+    document.getElementById('assignment-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const data = new FormData(e.target);
+      const taskId = data.get('task');
+      const volunteerId = data.get('volunteer');
+      const status = data.get('status');
+      const existing = state.assignments.find(a => a.taskId === taskId && a.volunteerId === volunteerId);
+      if (existing) {
+        existing.status = status;
+      } else {
+        state.assignments.push({ volunteerId, taskId, status });
+      }
+      renderAll();
+    });
+
+    function renderAll() {
+      renderEvents();
+      renderVolunteers();
+      renderTasks();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
